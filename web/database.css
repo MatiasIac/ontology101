@@ -1,0 +1,269 @@
+.db-layout {
+  display: grid;
+  grid-template-columns: minmax(12.5rem, 0.26fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.db-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.db-table-list {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.9rem 0.5rem;
+}
+
+.db-table-list section {
+  display: grid;
+  gap: 2px;
+}
+
+.db-table-list h3 {
+  font: 600 0.8rem var(--sans);
+  color: var(--muted);
+  margin: 0 0.8rem 0.25rem;
+}
+
+.db-picker {
+  display: none;
+}
+
+.db-table-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-align: left;
+  font: 0.9375rem var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.db-table-list button:hover {
+  background: var(--subtle);
+}
+
+.db-table-list button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.db-row-count {
+  font: 0.8125rem var(--mono);
+  color: var(--muted);
+}
+
+#db-table-title {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+#db-column-count,
+#db-range {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#db-column-count {
+  text-align: right;
+}
+
+#db-description,
+#db-state {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#db-state.db-error {
+  color: #933a37;
+}
+
+#db-grid {
+  overflow: auto;
+  max-height: clamp(18rem, 56vh, 42rem);
+  border-top: 1px solid var(--line);
+  scrollbar-color: #adb8ce transparent;
+}
+
+#db-grid:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#db-grid table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 0.875rem/1.55 var(--mono);
+}
+
+#db-grid th,
+#db-grid td {
+  text-align: left;
+  vertical-align: top;
+  min-width: 7.75rem;
+  max-width: 34rem;
+  padding: 0.69rem 1rem;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+
+#db-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--subtle);
+  font-weight: 650;
+}
+
+#db-grid th small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font: 0.75rem/1.5 var(--sans);
+  white-space: nowrap;
+}
+
+#db-grid td {
+  white-space: pre-wrap;
+}
+
+#db-grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#db-grid .db-prose {
+  font: 0.9375rem/1.5 var(--sans);
+  min-width: 11rem;
+}
+
+#db-grid .db-linked code {
+  display: block;
+  font: 0.78rem/1.45 var(--mono);
+  color: var(--muted);
+}
+
+#db-grid .db-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#db-grid .db-catalog th {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+#db-grid .db-catalog td {
+  font: 0.925rem/1.45 var(--sans);
+}
+
+#db-grid .db-catalog td:first-child {
+  min-width: 11rem;
+  font-weight: 600;
+}
+
+.db-empty-value {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.db-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 1.25rem;
+}
+
+#db-scroll-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.db-pages {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.db-pages button {
+  min-height: 2.2rem;
+  padding: 0.3rem 0.7rem;
+}
+
+.db-pages button:disabled {
+  cursor: default;
+}
+
+@media (max-width: 800px) {
+  .db-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .db-table-list {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .db-layout > aside .panel-heading,
+  .db-table-list {
+    display: none;
+  }
+
+  .db-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.75rem;
+  }
+
+  .db-picker label {
+    white-space: nowrap;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .db-picker select {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  #db-grid .db-catalog td:first-child {
+    min-width: 9.5rem;
+  }
+
+  #db-grid .db-catalog th,
+  #db-grid .db-catalog td {
+    padding-inline: 0.75rem;
+    min-width: 6.5rem;
+  }
+}
+
+@media (max-width: 530px) {
+  .db-footer {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.7rem;
+  }
+
+  #db-description,
+  #db-state {
+    padding-inline: 0.8rem;
+  }
+}

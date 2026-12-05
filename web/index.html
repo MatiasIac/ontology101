@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f6fa" />
+    <title>Forma · Library ontology</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/builder.css" />
+    <link rel="stylesheet" href="/database.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <div class="mast-inner">
+        <a class="brand" href="#explorer" aria-label="Forma explorer">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M5 8h29L20 22 5 37V8Zm7 7v7l7-7h-7Z"
+              fill="currentColor"
+              fill-rule="evenodd"
+            />
+            <path d="m25 20 8-8v11L17 39V28l8-8Z" fill="#dd7d5b" />
+          </svg>
+          <span>Forma</span>
+        </a>
+        <nav class="primary-nav" aria-label="Workspace">
+          <a href="#explorer" id="nav-explorer"
+            ><span data-icon="network"></span>Explorer</a
+          >
+          <a href="#query" id="nav-query"
+            ><span data-icon="terminal"></span>Query lab</a
+          >
+          <a href="#database" id="nav-database"
+            ><span data-icon="database"></span>Database</a
+          >
+        </nav>
+        <div class="local-status" id="status" role="status">
+          <i></i><span>Checking Ollama</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div id="load-error" role="alert" hidden></div>
+      <section id="explorer" aria-labelledby="explorer-title">
+        <div class="page-head">
+          <div>
+            <h1 id="explorer-title">Library ontology</h1>
+            <div class="page-meta" id="counts">Loading library…</div>
+          </div>
+          <div class="add-group">
+            <button
+              class="button dark"
+              id="add-toggle"
+              aria-expanded="false"
+              aria-controls="add-menu"
+            >
+              <span data-icon="plus"></span>Add to graph<span
+                data-icon="chevron-down"
+              ></span>
+            </button>
+            <div class="menu" id="add-menu" hidden>
+              <button data-add="classes">Class</button
+              ><button data-add="properties">Relationship</button
+              ><button data-add="entities">Record</button
+              ><button data-add="facts">Fact</button>
+              <div class="draft-option">
+                <button
+                  id="open-draft"
+                  aria-describedby="draft-availability"
+                  disabled
+                >
+                  Draft with Ollama
+                </button>
+                <small id="draft-availability">Checking Ollama…</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="workbench">
+          <section class="map-panel" aria-labelledby="map-title">
+            <div class="panel-heading">
+              <h2 id="map-title">
+                <span data-icon="network"></span>Graph explorer
+              </h2>
+              <div class="segmented" aria-label="Graph view">
+                <button id="definitions-toggle" aria-pressed="true">
+                  Definitions</button
+                ><button id="records-toggle" aria-pressed="false">
+                  Records
+                </button>
+              </div>
+            </div>
+            <div class="canvas-shell">
+              <div class="graph-top">
+                <span class="canvas-caption"
+                  ><i></i><span id="canvas-caption">Schema view</span></span
+                ><label id="record-picker-wrap" hidden
+                  ><span class="sr">Explore record</span
+                  ><select id="record-picker"></select
+                ></label>
+              </div>
+              <svg
+                id="graph"
+                role="group"
+                aria-label="Interactive library graph"
+              ></svg>
+              <div class="canvas-bottom">
+                <div class="legend">
+                  <span class="legend-node"></span
+                  ><span id="legend-class">Class</span
+                  ><span class="legend-line"></span
+                  ><span id="legend-edge">Relationship</span>
+                </div>
+                <div class="zoom">
+                  <button id="zoom-out" aria-label="Zoom out" title="Zoom out">
+                    <span data-icon="minus"></span></button
+                  ><span id="zoom-level">100%</span
+                  ><button id="zoom-in" aria-label="Zoom in" title="Zoom in">
+                    <span data-icon="plus"></span></button
+                  ><button id="fit" aria-label="Fit graph" title="Fit graph">
+                    <span data-icon="fit"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="map-foot">
+              <span data-icon="pointer"></span
+              ><span id="map-help"
+                >Select a class or relationship to inspect its definition.</span
+              >
+            </div>
+          </section>
+          <aside class="inspector" aria-labelledby="inspector-title">
+            <div class="panel-heading">
+              <h2 id="inspector-title">
+                <span data-icon="sliders"></span>Inspector
+              </h2>
+              <button
+                id="edit"
+                class="icon-button"
+                aria-label="Edit selection"
+                title="Edit selection"
+              >
+                <span data-icon="pencil"></span>
+              </button>
+            </div>
+            <div id="details" aria-live="polite"></div>
+          </aside>
+        </div>
+        <section class="quick-query" aria-label="Run an example query">
+          <div class="quick-label">
+            <span class="tile terminal" data-icon="terminal"></span>
+            <div>
+              <h2>Try a query</h2>
+              <p>Follow a question through the graph.</p>
+            </div>
+          </div>
+          <div class="quick-controls">
+            <label class="sr" for="quick-example">Example question</label
+            ><select id="quick-example"></select
+            ><button class="button dark" id="quick-run">
+              <span data-icon="play"></span>Run example
+            </button>
+          </div>
+        </section>
+      </section>
+      <section id="query" aria-labelledby="query-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="query-title">Query lab</h1>
+            <p class="page-sub">
+              Follow a question from its graph path to the rows it returns.
+            </p>
+          </div>
+        </div>
+        <div class="lab-grid">
+          <section class="lab-panel">
+            <div class="panel-heading">
+              <h2><span data-icon="terminal"></span>Question</h2>
+            </div>
+            <div class="lab-body">
+              <div class="segmented lab-tabs">
+                <button id="example-mode" aria-pressed="true">Examples</button
+                ><button id="builder-mode" aria-pressed="false">
+                  Build a path</button
+                ><button id="model-mode" aria-pressed="false">
+                  Ask Ollama
+                </button>
+              </div>
+              <div id="sample-box">
+                <p class="hint">
+                  These saved plans run directly against your graph.
+                </p>
+                <div id="examples"></div>
+              </div>
+              <div id="builder-box" hidden></div>
+              <div id="question-box" hidden>
+                <label for="question">Ask about this library</label
+                ><textarea
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Which works did Ursula K. Le Guin write?"
+                  id="question"
+                ></textarea>
+                <p class="hint" id="model-help"></p>
+              </div>
+              <button class="button dark" id="run-query">
+                <span data-icon="play"></span><span>Run query</span>
+              </button>
+              <div class="run-status" role="status" id="run-status"></div>
+            </div>
+          </section>
+          <section class="lab-panel trace-panel">
+            <div class="panel-heading">
+              <h2><span data-icon="route"></span>Execution trace</h2>
+              <div class="segmented" role="group" aria-label="Execution trace view">
+                <button id="trace-summary-mode" type="button" aria-pressed="true" aria-controls="trace">Summary</button>
+                <button id="trace-full-mode" type="button" aria-pressed="false" aria-controls="full-trace">Full trace</button>
+              </div>
+            </div>
+            <div class="trace-body" id="trace" aria-live="polite"></div>
+            <div class="trace-body" id="full-trace" hidden>
+              <div class="console-frame">
+                <div class="console-bar">
+                  <span class="console-state"><span data-icon="terminal"></span><span id="trace-state">Ready</span></span>
+                  <div class="console-tools">
+                    <select id="trace-jump" aria-label="Jump to step" disabled><option value="">Jump to step…</option></select>
+                    <button id="copy-trace" type="button" disabled><span data-icon="copy"></span>Copy trace</button>
+                  </div>
+                </div>
+                <div id="trace-console" role="region" aria-label="Query event transcript" tabindex="0">
+                  <p class="console-note">Run a query to see its full trace here.</p>
+                </div>
+              </div>
+              <p id="copy-status" role="status"></p>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="database" aria-labelledby="database-title" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="database-title">Database</h1>
+            <p class="page-sub">Explore the library’s catalog, inventory, and lending records in SQLite.</p>
+          </div>
+          <button class="button light" type="button" id="db-refresh">
+            <span data-icon="refresh"></span>Refresh
+          </button>
+        </div>
+        <div class="db-layout">
+          <aside class="db-panel" aria-labelledby="db-tables-title">
+            <div class="panel-heading">
+              <h2 id="db-tables-title"><span data-icon="database"></span>Tables and views</h2>
+            </div>
+            <div class="db-table-list" id="db-table-list"></div>
+            <div class="db-picker">
+              <label for="db-picker">Table or view</label>
+              <select id="db-picker"></select>
+            </div>
+          </aside>
+          <section class="db-panel" aria-labelledby="db-table-title">
+            <div class="panel-heading db-table-heading">
+              <h2 id="db-table-title">Table contents</h2>
+              <span id="db-column-count"></span>
+            </div>
+            <p id="db-description" hidden></p>
+            <p id="db-state" role="status" hidden></p>
+            <div id="db-grid" tabindex="0" role="region" aria-labelledby="db-table-title" hidden>
+              <table>
+                <caption class="sr" id="db-caption"></caption>
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="db-footer" id="db-footer" hidden>
+              <span id="db-range" role="status"></span>
+              <span id="db-scroll-hint" hidden>Scroll sideways for more columns</span>
+              <div class="db-pages">
+                <button type="button" class="button light" id="db-prev">Previous</button>
+                <button type="button" class="button light" id="db-next">Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <dialog id="editor">
+      <form id="editor-form">
+        <div class="modal-heading">
+          <h2 id="form-title">Edit definition</h2>
+          <button
+            type="button"
+            class="icon-button"
+            id="close-editor"
+            aria-label="Close editor"
+          >
+            <span data-icon="close"></span>
+          </button>
+        </div>
+        <div id="form-fields"></div>
+        <p id="form-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="button light" id="cancel-edit">
+            Cancel</button
+          ><button type="submit" class="button dark" id="save-edit">
+            Save
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="draft-dialog" aria-labelledby="draft-title">
+      <form id="draft-form">
+        <div class="modal-heading">
+          <h2 id="draft-title">Draft with Ollama</h2>
+          <button
+            type="button"
+            class="icon-button"
+            id="draft-close"
+            aria-label="Close draft"
+          >
+            <span data-icon="close"></span>
+          </button>
+        </div>
+        <fieldset id="draft-request" class="draft-fields">
+          <div class="modal-field">
+            <label for="draft-description"
+              >Describe a new class and how it connects to the library</label
+            >
+            <textarea
+              id="draft-description"
+              required
+              maxlength="500"
+              rows="4"
+              placeholder="Add a Translator who translates a Work."
+            ></textarea>
+          </div>
+        </fieldset>
+        <fieldset id="draft-review" class="draft-fields" hidden disabled>
+          <div class="draft-columns">
+            <div class="modal-field">
+              <label for="draft-class">New class</label
+              ><input
+                id="draft-class"
+                name="classLabel"
+                required
+                maxlength="160"
+              />
+            </div>
+            <div class="modal-field">
+              <label for="draft-property">Relationship</label
+              ><input
+                id="draft-property"
+                name="relationshipLabel"
+                required
+                maxlength="160"
+              />
+            </div>
+            <div class="modal-field">
+              <label for="draft-class-description">Class definition</label
+              ><textarea
+                id="draft-class-description"
+                name="classDescription"
+                maxlength="2000"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="modal-field">
+              <label for="draft-property-description"
+                >Relationship definition</label
+              ><textarea
+                id="draft-property-description"
+                name="relationshipDescription"
+                maxlength="2000"
+                rows="2"
+              ></textarea>
+            </div>
+            <div class="modal-field">
+              <label for="draft-existing">Existing class</label
+              ><select
+                id="draft-existing"
+                name="existingClass"
+                required
+              ></select>
+            </div>
+            <div class="modal-field">
+              <label for="draft-direction">Relationship direction</label>
+              <select id="draft-direction" name="direction" required>
+                <option value="from_new">New class to existing class</option>
+                <option value="to_new">Existing class to new class</option>
+              </select>
+            </div>
+          </div>
+          <div class="draft-path">
+            <span class="field-label">Graph preview</span
+            ><output id="draft-path"></output>
+          </div>
+        </fieldset>
+        <p id="draft-progress" role="status"></p>
+        <p id="draft-error" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" class="button light" id="draft-cancel">
+            Cancel
+          </button>
+          <button type="button" class="button light" id="draft-back" hidden>
+            Revise request
+          </button>
+          <button type="submit" class="button dark" id="draft-submit">
+            Generate draft
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
